@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Visualization: Turning Data into Insights</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#0e0e2c; /* deep navy */
+      --bg2:#3b1e84; /* purple */
+      --text:#e9e9f1;
+      --muted:#b8b8cf;
+      --card:#18183aee; /* glassy */
+      --border: #7c6cff60;
+      --glow: 0 0 24px #7c6cff90, 0 0 64px #6be6ff50;
+      --shadow: 0 20px 40px rgba(0,0,0,.35);
+      --accent1:#6be6ff; /* blue */
+      --accent2:#7c6cff; /* purple */
+      --success:#3bd673;
+    }
+    body.light{
+      --bg1:#e8f1ff;
+      --bg2:#efe6ff;
+      --text:#0f1124;
+      --muted:#51556b;
+      --card:#ffffffcc;
+      --border:#7c6cff40;
+      --glow: 0 0 16px #7c6cff50, 0 0 32px #6be6ff40;
+      --shadow: 0 10px 24px rgba(26,26,46,.15);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Poppins, Cairo, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color: var(--text);
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      background-attachment: fixed;
+    }
+    .container{width:min(1200px, 92%); margin:0 auto}
+
+    /* Header */
+    header{
+      position: sticky; top:0; z-index: 20; backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+    }
+    .nav{display:flex; align-items:center; justify-content:space-between; padding:14px 0}
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{width:38px; height:38px; border-radius:12px; background:radial-gradient(circle at 30% 30%, var(--accent1), transparent 40%), radial-gradient(circle at 70% 70%, var(--accent2), transparent 40%), #101028; box-shadow: var(--glow)}
+    .brand h1{font-size:18px; margin:0; letter-spacing:.3px}
+    .controls{display:flex; align-items:center; gap:10px}
+    .pill{display:flex; align-items:center; gap:8px; padding:8px 12px; border:1px solid var(--border); border-radius:999px; background: var(--card); box-shadow: var(--shadow)}
+    select, button.switch{appearance:none; border:0; background:transparent; color:var(--text); font:inherit; cursor:pointer}
+    button.switch{position:relative; width:54px; height:28px; border-radius:999px; background:#ffffff22}
+    button.switch::after{content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:linear-gradient(135deg, var(--accent1), var(--accent2)); box-shadow:var(--glow); transition: transform .25s}
+    button.switch.active::after{transform: translateX(26px)}
+
+    /* Hero */
+    .hero{padding:64px 0 24px}
+    .title{font-size: clamp(26px, 5vw, 44px); font-weight:700; margin:0 0 10px}
+    .subtitle{color:var(--muted); font-size: clamp(14px, 2.6vw, 18px); line-height:1.7}
+    .card{margin-top:24px; padding:22px; border:1px solid var(--border); border-radius:22px; background: var(--card); box-shadow: var(--shadow)}
+
+    /* Examples */
+    .examples{display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:18px; margin:32px 0}
+    .ex-card{position:relative; overflow:hidden; border-radius:20px; border:1px solid var(--border); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03)); padding:18px}
+    .ex-q{font-weight:600; margin:0 0 8px}
+    .ex-a{color:var(--muted); margin:10px 0 0}
+    .ex-area{display:grid; grid-template-columns: 1fr 40px 1fr; align-items:center; gap:12px}
+    .arrow{font-size:22px; text-align:center; opacity:.6}
+    .panel{border:1px dashed var(--border); border-radius:14px; padding:10px; min-height:160px; display:flex; align-items:center; justify-content:center}
+    .btn{display:inline-flex; align-items:center; gap:8px; padding:10px 14px; border-radius:12px; background: linear-gradient(135deg, var(--accent1), var(--accent2)); border:0; color:#0e0e2c; font-weight:700; cursor:pointer; box-shadow: var(--glow)}
+    .btn.ghost{background:transparent; color: var(--text); border:1px solid var(--border)}
+    .row{display:flex; gap:10px; flex-wrap:wrap}
+
+    /* Flip effect */
+    .flip{perspective: 1000px}
+    .flip-inner{position:relative; width:100%; transform-style:preserve-3d; transition: transform .6s}
+    .flipped .flip-inner{transform: rotateY(180deg)}
+    .flip-face{position:absolute; inset:0; backface-visibility:hidden; display:flex; align-items:center; justify-content:center}
+    .flip-back{transform: rotateY(180deg)}
+
+    /* Personal card */
+    .presenter{margin: 48px 0 80px; display:grid; grid-template-columns: 140px 1fr; gap:18px; align-items:center}
+    .avatar-wrap{position:relative; width:140px; height:140px; border-radius:24px; padding:6px; background:linear-gradient(135deg, var(--accent1), var(--accent2)); box-shadow: var(--glow)}
+    .avatar{
+      width:100%; height:100%; border-radius:18px; object-fit:cover; border: 1px solid #ffffff55; background:#111122;
+      filter: saturate(1.1) contrast(1.05);
+    }
+    .glass{border:1px solid var(--border); background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.08)); backdrop-filter: blur(12px); border-radius:22px; padding:18px}
+    .caption{color:var(--muted); margin-top:6px}
+
+    /* SVG mini charts */
+    svg{max-width:100%; height:auto}
+
+    /* Fade-in on scroll */
+    .reveal{opacity:0; transform: translateY(10px); transition: .6s ease}
+    .reveal.visible{opacity:1; transform:none}
+
+  </style>
+</head>
+<body class="dark" dir="ltr">
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <h1 data-i18n="brand">Visualization Studio</h1>
+      </div>
+      <div class="controls">
+        <div class="pill" title="Language">
+          <span style="opacity:.7">🌐</span>
+          <select id="lang">
+            <option value="en" selected>English</option>
+            <option value="ar">العربية</option>
+          </select>
+        </div>
+        <div class="pill" title="Light / Dark">
+          <span>☀️</span>
+          <button id="theme" class="switch" aria-label="Toggle theme"></button>
+          <span>🌙</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero / Intro -->
+    <section class="hero reveal">
+      <h2 class="title" data-i18n="title">Visualization: Turning Data into Insights</h2>
+      <p class="subtitle" data-i18n="intro">
+        For analyzing scientific, engineering, medical, and business data where we deal with large amounts of information, it can be tedious and ineffective to determine trends and relationships. But if converted into visual form, it becomes easier to understand. This process is called visualization.
+      </p>
+      <div class="card" role="note">
+        <div class="row">
+          <button class="btn" id="demoAll" data-i18n="btnTryAll">Run Mini Demos</button>
+          <button class="btn ghost" id="resetAll" data-i18n="btnReset">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Examples -->
+    <section class="reveal">
+      <h3 style="margin:18px 0 10px" data-i18n="examples">Interactive Examples</h3>
+      <div class="examples">
+
+        <!-- Example 1: Table -> Bar Chart -->
+        <article class="ex-card" id="ex1">
+          <div class="ex-q" data-i18n="ex1q">How do charts clarify numeric tables?</div>
+
+          <div class="ex-area">
+            <div class="panel flip" aria-live="polite">
+              <div class="flip-inner" id="flip1">
+                <div class="flip-face flip-front" style="padding:8px">
+                  <table style="width:100%; border-collapse:collapse; font-size:12px">
+                    <thead>
+                      <tr>
+                        <th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>12</td><td>18</td><td>9</td><td>21</td></tr>
+                      <tr><td>14</td><td>17</td><td>11</td><td>25</td></tr>
+                      <tr><td>9</td><td>22</td><td>13</td><td>27</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="flip-face flip-back">
+                  <svg viewBox="0 0 260 160" aria-label="Bar chart">
+                    <rect x="0" y="0" width="260" height="160" fill="none" />
+                    <g transform="translate(30,10)">
+                      <line x1="0" y1="130" x2="210" y2="130" stroke="currentColor" opacity=".3"/>
+                      <g fill="url(#g1)">
+                        <rect x="10" y="70" width="30" height="60" rx="6"/>
+                        <rect x="60" y="45" width="30" height="85" rx="6"/>
+                        <rect x="110" y="95" width="30" height="35" rx="6"/>
+                        <rect x="160" y="35" width="30" height="95" rx="6"/>
+                      </g>
+                    </g>
+                    <defs>
+                      <linearGradient id="g1" x1="0" x2="1">
+                        <stop offset="0%" stop-color="var(--accent1)"/>
+                        <stop offset="100%" stop-color="var(--accent2)"/>
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div class="arrow">➡️</div>
+            <div class="panel" style="text-align:center">
+              <div>
+                <button class="btn" data-action="flip1" data-i18n="btnTransform">Transform</button>
+              </div>
+            </div>
+          </div>
+          <p class="ex-a" data-i18n="ex1a">Answer: Trends are much clearer in the chart.</p>
+        </article>
+
+        <!-- Example 2: Network -> Graph -->
+        <article class="ex-card" id="ex2">
+          <div class="ex-q" data-i18n="ex2q">How do graphs reveal relationships?</div>
+          <div class="ex-area">
+            <div class="panel flip" aria-live="polite">
+              <div class="flip-inner" id="flip2">
+                <div class="flip-face flip-front">
+                  <div style="font-size:12px; opacity:.8; text-align:center">Nodes: A,B,C,D,E (no visual)</div>
+                </div>
+                <div class="flip-face flip-back">
+                  <svg viewBox="0 0 260 160" aria-label="Network graph">
+                    <defs>
+                      <linearGradient id="g2" x1="0" x2="1">
+                        <stop offset="0%" stop-color="var(--accent1)"/>
+                        <stop offset="100%" stop-color="var(--accent2)"/>
+                      </linearGradient>
+                    </defs>
+                    <g stroke="url(#g2)" stroke-width="2" opacity=".8">
+                      <line x1="60" y1="40" x2="130" y2="80"/>
+                      <line x1="130" y1="80" x2="200" y2="50"/>
+                      <line x1="130" y1="80" x2="170" y2="120"/>
+                      <line x1="60" y1="40" x2="90" y2="120"/>
+                      <line x1="90" y1="120" x2="170" y2="120"/>
+                    </g>
+                    <g fill="url(#g2)">
+                      <circle cx="60" cy="40" r="8"/><text x="60" y="40" dy="-12" text-anchor="middle">A</text>
+                      <circle cx="130" cy="80" r="8"/><text x="130" y="80" dy="-12" text-anchor="middle">B</text>
+                      <circle cx="200" cy="50" r="8"/><text x="200" y="50" dy="-12" text-anchor="middle">C</text>
+                      <circle cx="170" cy="120" r="8"/><text x="170" y="120" dy="-12" text-anchor="middle">D</text>
+                      <circle cx="90" cy="120" r="8"/><text x="90" y="120" dy="-12" text-anchor="middle">E</text>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div class="arrow">➡️</div>
+            <div class="panel" style="text-align:center">
+              <div>
+                <button class="btn" data-action="flip2" data-i18n="btnReveal">Reveal</button>
+              </div>
+            </div>
+          </div>
+          <p class="ex-a" data-i18n="ex2a">Answer: Relationships between entities are easier to see.</p>
+        </article>
+
+        <!-- Example 3: Medical data -> Line Chart -->
+        <article class="ex-card" id="ex3">
+          <div class="ex-q" data-i18n="ex3q">How does a line chart help in healthcare?</div>
+          <div class="ex-area">
+            <div class="panel flip" aria-live="polite">
+              <div class="flip-inner" id="flip3">
+                <div class="flip-face flip-front" style="font-size:12px; text-align:center; opacity:.85">
+                  Patient: HR measurements [72, 75, 90, 80, 85]
+                </div>
+                <div class="flip-face flip-back">
+                  <svg viewBox="0 0 260 160" aria-label="Health trend line">
+                    <defs>
+                      <linearGradient id="g3" x1="0" x2="1">
+                        <stop offset="0%" stop-color="var(--accent1)"/>
+                        <stop offset="100%" stop-color="var(--accent2)"/>
+                      </linearGradient>
+                    </defs>
+                    <g transform="translate(20,10)">
+                      <polyline fill="none" stroke="url(#g3)" stroke-width="3"
+                        points="0,90 50,80 100,30 150,60 200,45"/>
+                      <circle cx="0" cy="90" r="4" fill="url(#g3)"/>
+                      <circle cx="50" cy="80" r="4" fill="url(#g3)"/>
+                      <circle cx="100" cy="30" r="4" fill="url(#g3)"/>
+                      <circle cx="150" cy="60" r="4" fill="url(#g3)"/>
+                      <circle cx="200" cy="45" r="4" fill="url(#g3)"/>
+                      <line x1="0" y1="120" x2="210" y2="120" stroke="currentColor" opacity=".3"/>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div class="arrow">➡️</div>
+            <div class="panel" style="text-align:center">
+              <div>
+                <button class="btn" data-action="flip3" data-i18n="btnMonitor">Monitor</button>
+              </div>
+            </div>
+          </div>
+          <p class="ex-a" data-i18n="ex3a">Answer: Helps doctors quickly notice changes over time.</p>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- Presenter / Personal Section -->
+    <section class="reveal">
+      <h3 style="margin:18px 0 10px" data-i18n="presented">Personal Presentation</h3>
+      <div class="glass presenter">
+        <div class="avatar-wrap">
+          <img class="avatar" src="/assets/profile.png" alt="Profile photo of Ahmed K. Alrasheed" />
+        </div>
+        <div>
+          <h4 style="margin:0" data-i18n="name">Ahmed K. Alrasheed</h4>
+          <div class="caption" data-i18n="byline">Presented by Ahmed K. Alrasheed
+            
+
+          </div>
+          <p><a href="http://linkedin.com/in/ahmed-k-alrasheed-446b8829b" target="_blank">LinkedIn</a></p>
+          <p><a href="https://ahmedk-portfolio.netlify.app/" target="_blank">This is my Website</a></p>
+
+        </div>
+      </div>
+    </section>
+
+    <footer class="reveal" style="text-align:center; padding:30px 0; color:var(--muted)">
+      <small>&copy; <span id="year"></span> • <span data-i18n="brand">Visualization</span></small>
+    </footer>
+  </main>
+
+  <script>
+    // Year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Theme toggle
+    const themeBtn = document.getElementById('theme');
+    const rootBody = document.body;
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    if(savedTheme==='light'){ rootBody.classList.replace('dark','light'); themeBtn.classList.add('active'); }
+    themeBtn.addEventListener('click', ()=>{
+      themeBtn.classList.toggle('active');
+      const light = themeBtn.classList.contains('active');
+      rootBody.classList.toggle('light', light);
+      rootBody.classList.toggle('dark', !light);
+      localStorage.setItem('theme', light ? 'light' : 'dark');
+    });
+
+    // i18n
+    const t = {
+      en: {
+        brand:"Visualization Presented by Ahmed K. Alrasheed",
+        title:"Visualization: Turning Data into Insights",
+        intro:"For analyzing scientific, engineering, medical, and business data where we deal with large amounts of information, it can be tedious and ineffective to determine trends and relationships. But if converted into visual form, it becomes easier to understand. This process is called visualization.",
+        btnTryAll:"Run Mini Demos",
+        btnReset:"Reset",
+        examples:"Interactive Examples",
+        ex1q:"How do charts clarify numeric tables?",
+        btnTransform:"Transform",
+        ex1a:"Answer: Trends are much clearer in the chart.",
+        ex2q:"How do graphs reveal relationships?",
+        btnReveal:"Reveal",
+        ex2a:"Answer: Relationships between entities are easier to see.",
+        ex3q:"How does a line chart help in healthcare?",
+        btnMonitor:"Monitor",
+        ex3a:"Answer: Helps doctors quickly notice changes over time.",
+        presented:"Personal Presentation",
+        name:"Ahmed K. Alrasheed",
+        byline:"Presented by Ahmed K. Alrasheed\n,Supervised by Dr. Siva Ram",
+      },
+      ar: {
+        brand:"استوديو التصور البصري",
+        title:"التصور البصري: تحويل البيانات إلى بصائر",
+        intro:"في تحليل بيانات علمية وهندسية وطبية وتجارية بحجم كبير، يصبح من المرهق وغير الفعّال تحديد الاتجاهات والعلاقات. لكن عند تحويلها إلى شكلٍ بصري يصبح فهمها أسهل. وتُسمّى هذه العملية بالتصور البصري.",
+        btnTryAll:"تشغيل العروض المصغّرة",
+        btnReset:"إعادة الضبط",
+        examples:"أمثلة تفاعلية",
+        ex1q:"كيف توضّح الرسوم البيانية الجداول الرقمية؟",
+        btnTransform:"حوّل",
+        ex1a:"الإجابة: تصبح الاتجاهات أوضح بكثير في الرسم البياني.",
+        ex2q:"كيف تكشف الرسوم الشبكية العلاقات؟",
+        btnReveal:"إظهار",
+        ex2a:"الإجابة: يسهل رؤية العلاقات بين الكيانات.",
+        ex3q:"كيف يفيد مخطط الخطوط في الرعاية الصحية؟",
+        btnMonitor:"مراقبة",
+        ex3a:"الإجابة: يساعد الأطباء على ملاحظة التغيّرات سريعًا عبر الزمن.",
+        presented:"عرض شخصي",
+        name:"أحمد خالد الرشيد",
+        byline:"قدّمه: أحمد خالد الرشيد ، بإشراف د. سيفا رام",
+      }
+    };
+
+    const langSel = document.getElementById('lang');
+    function applyLang(l){
+      const dict = t[l] || t.en;
+      document.querySelectorAll('[data-i18n]').forEach(el=>{
+        const key = el.getAttribute('data-i18n');
+        if(dict[key]) el.textContent = dict[key];
+      });
+      const isArabic = l==='ar';
+      document.body.dir = isArabic ? 'rtl' : 'ltr';
+      document.body.style.fontFamily = isArabic ? 'Cairo, Poppins, ui-sans-serif, system-ui' : 'Poppins, Cairo, ui-sans-serif, system-ui';
+      localStorage.setItem('lang', l);
+      // Alt text update for avatar
+      const avatar = document.querySelector('.avatar');
+      if(avatar){ avatar.alt = isArabic ? 'صورة شخصية لـ أحمد ك. الرشيد' : 'Profile photo of Ahmed K. Alrasheed'; }
+    }
+    applyLang(localStorage.getItem('lang') || 'en');
+    langSel.value = localStorage.getItem('lang') || 'en';
+    langSel.addEventListener('change', e=> applyLang(e.target.value));
+
+    // Flip interactions
+    function bindFlip(id){
+      const btns = document.querySelectorAll(`[data-action="${id}"]`);
+      const wrap = document.getElementById(id);
+      btns.forEach(b=> b.addEventListener('click', ()=> wrap.parentElement.parentElement.classList.toggle('flipped')));
+    }
+    ['flip1','flip2','flip3'].forEach(bindFlip);
+
+    // Demo All / Reset
+    document.getElementById('demoAll').addEventListener('click',()=>{
+      document.querySelectorAll('.flip').forEach(p=> p.classList.add('flipped'));
+    });
+    document.getElementById('resetAll').addEventListener('click',()=>{
+      document.querySelectorAll('.flip').forEach(p=> p.classList.remove('flipped'));
+    });
+
+    // Reveal on scroll
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); })
+    },{threshold:.12});
+    document.querySelectorAll('.reveal').forEach(el=> io.observe(el));
+  </script>
+</body>
+</html>
